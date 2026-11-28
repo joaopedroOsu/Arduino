@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,23 +8,74 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
     <h1>.5: THE GRAY CHAPTER</h1>
-    
     <p class="paragrafo">CUSTER</p>
 
-    
-<audio src="audio/Slipknot - Custer (Audio).mp3" controls></audio>
+    <button id="ativar">Ativar reprodução automática</button>
 
-<div>
->
-<text-aling><center><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcpQ0fYSonofQaeVcnZfsOZWEjK1FW70eAqrK3B8m8wQ&s=10" alt="" height="1000"  </center></text-aling>
-</div>
+    <audio
+        id="musica"
+        src="audio/Slipknot - Custer (Audio).mp3"
+        controls>
+    </audio>
+
+    <div>
+        <center>
+            <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcpQ0fYSonofQaeVcnZfsOZWEjK1FW70eAqrK3B8m8wQ&s=10"
+                alt=""
+                height="1000">
+        </center>
+    </div>
+
+    <script>
+        const musica = document.getElementById("musica");
+        const botao = document.getElementById("ativar");
+
+        let ultimoSeq = 0;
+
+        // Libera a reprodução após o clique do usuário
+        botao.addEventListener("click", async () => {
+            try {
+                musica.muted = true;
+                await musica.play();
+                musica.pause();
+                musica.currentTime = 0;
+                musica.muted = false;
+
+                botao.textContent = "Reprodução ativada!";
+            } catch (erro) {
+                console.error("Erro ao ativar áudio:", erro);
+            }
+        });
+
+        // Verifica se chegou uma mensagem do Arduino
+        async function verificarSerial() {
+            try {
+                const resposta = await fetch(
+                    `http://localhost:8080/log?since=${ultimoSeq}`
+                );
+
+                const dados = await resposta.json();
+
+                if (dados.lines) {
+                    for (const linha of dados.lines) {
+                        ultimoSeq = Math.max(ultimoSeq, linha.seq);
+
+                        if (linha.text.trim() === "PLAY_RICKROLL") {
+                            musica.currentTime = 0;
+                            musica.play().catch(console.error);
+                        }
+                    }
+                }
+            } catch (erro) {
+                // O serviço pode ainda não estar iniciado
+            }
+        }
+
+        setInterval(verificarSerial, 500);
+    </script>
+
 </body>
 </html>
-
-
-
-
-
-
-
